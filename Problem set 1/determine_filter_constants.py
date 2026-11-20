@@ -8,10 +8,10 @@ vega_spectrum = Table.read ( "vega_fnu.csv" , format = "ascii.csv")
 # for this spectrum, the wavelength is in nm, we convert to angstrom
 vega_spectrum['wavelength'].unit = 'nm'
 vega_spectrum['wavelength'].convert_unit_to('angstrom')
-# for this spectrum, the flux density is given in erg cm^-2 s^-1 Hz^-1, we convert to erg cm^-2 s^-2 angstrom^-1
-vega_spectrum['flux'].unit = 'Jy'
+# for this spectrum, the flux density is given in erg cm^-2 s^-1 Hz^-1, we convert to erg cm^-2 s^-1 angstrom^-1
+vega_spectrum['flux'].unit = u.Unit('erg cm-2 s-1 Hz-1')
 vega_spectrum['flux'].convert_unit_to(
-    u.erg / (u.s * u.cm**2 * u.AA), 
+    u.erg / (u.cm**2 * u.s * u.AA), 
     equivalencies=u.spectral_density(vega_spectrum['wavelength'].quantity)
 )
 
