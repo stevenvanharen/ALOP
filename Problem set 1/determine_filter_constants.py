@@ -35,7 +35,7 @@ def magnitude_weighted(spectrum, band):
     for wavelength in discrete_lambdas:        
         flux = np.interp(wavelength, spectrum['wavelength'], spectrum['flux'])
         integral+=flux * delta_lambda * wavelength
-        integral_denom = delta_lambda * wavelength
+        integral_denom+= delta_lambda * wavelength
     return -2.5 * math.log(integral/integral_denom, 10)
 
 

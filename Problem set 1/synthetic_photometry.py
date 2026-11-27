@@ -38,7 +38,17 @@ for file in folder.iterdir():
 Plot colours and add markers for main-sequence stars and giants
  O5, B0, A0, F0, G0, K0, and M0
 """
-markers = {'O5':'r', 'B0':'b', 'A0':'g', 'F0':'y', 'G0':'olivedrab', 'K0':'c', 'M0':'m'}
+#markers = {'O5':'r', 'B0':'b', 'A0':'g', 'F0':'y', 'G0':'olivedrab', 'K0':'c', 'M0':'m'}
+
+spectral_colors = {
+    'O5': '#1f4e78',  # Deep Navy Blue
+    'B0': '#2e75b6',  # Medium Cobalt Blue
+    'A0': '#00b0f0',  # Bright Cyan-Blue
+    'F0': '#2ca02c',  # Crisp Emerald Green
+    'G0': '#ffbf00',  # Amber / Gold (readable on white)
+    'K0': '#ed7d31',  # Vivid Orange
+    'M0': '#c00000',  # Deep Crimson Red
+}
 
 spectra_list = Table.read ( "spectra_list.csv" , format = "ascii.csv")
 
@@ -54,9 +64,14 @@ for star, colours in datalist.items():
     #V = main sequence, I = giant    
     MKL_class = spectra_list[mask]['type'][0][2]
     zorder = 2
-    if type in markers:
+    if type in spectral_colors:
         zorder = 3
-    ax.plot(colours[0],colours[1], marker='.' if MKL_class=='V' else 'x', color=markers.get(type,'k'), zorder=zorder)    
+    a = 1.0
+    size=9
+    if spectral_colors.get(type) is None:
+        a = 1.0
+        size=6
+    ax.plot(colours[0],colours[1], marker='.' if MKL_class=='V' else 'x', color=spectral_colors.get(type,'lightgrey'), alpha=a, ms=size, zorder=zorder)    
 
   
 
@@ -75,19 +90,50 @@ for T in range(2000,31000,1000):
 
 line_bb = bb_datalist.values()
 bv, ub = zip(*list(line_bb))
-ax.plot(bv,ub, '-', color='black')
+ax.plot(bv,ub, '-', lw=1.5, color='black')
 # fig2, ax2 = plt.subplots()
 # ax2.plot(bb['wavelength'],bb['flux'])
 # plt.savefig('plots\\bb.png', format='png')  
 # 
 
 from matplotlib.lines import Line2D
+from matplotlib.legend_handler import HandlerTuple
 # 2. Define custom proxy lines for the legend
-legend_elements = [Line2D([0], [0], color='black', lw=2, marker='', label='Blackbody')]
-for type, colour in markers.items():
-    legend_elements.append(Line2D([0], [0], color=colour, lw=0, marker='.', label=type))
+legend_elements = [Line2D([0], [0], color='black', lw=1.5, marker='', label='Blackbody line')]
+legend_elements.append(Line2D([0], [0], color='blue', lw=1, ls='--', label='B-V colours of stars in exposures'))
+legend_elements.append(Line2D([0], [0], color='black', lw=0, marker='.', ms=6, label='Main Sequence stars'))
+legend_elements.append(Line2D([0], [0], color='black', lw=0, marker='x', ms=6, label='Giant stars'))
+# legend_elements = [Line2D([0], [0], color='black', lw=2, marker='', label='Blackbody')]
+# legend_elements = [Line2D([0], [0], color='black', lw=2, marker='', label='Blackbody')]
 
-plt.legend(handles=legend_elements)
+color_elements = []
+for type, colour in spectral_colors.items():
+    color_elements.append(Line2D([0], [0], color=colour, lw=0, marker='s', ms=9,label=type))
+color_elements.append(Line2D([0], [0], color='lightgrey', lw=0, marker='s', ms=9,label='Other'))
+
+# legend_handles = []
+# legend_labels = []
+
+# for s_type, colour in spectral_colors.items():
+#     # Create the two markers (e.g., '.' for main sequence, 'x' for giant)
+#     m_ms = Line2D([0], [0], color=colour, lw=0, marker='.', ms=9)
+#     m_giant = Line2D([0], [0], color=colour, lw=0, marker='x', ms=7)
+    
+#     # Group them as a tuple so they appear side-by-side on one row
+#     legend_handles.append((m_ms, m_giant))
+#     legend_labels.append(f"{s_type} ms / giant")
+
+# plt.legend(
+#     handles=legend_handles,
+#     labels=legend_labels,
+#     handler_map={tuple: HandlerTuple(ndivide=None)},
+#     handlelength=2.5,  # Adjusts horizontal spacing between the two markers
+# )
+
+leg1 = ax.legend(handles=legend_elements,loc='upper right')
+ax.add_artist(leg1)  # Crucial: prevents leg2 from overwriting leg1
+
+ax.legend(handles=color_elements, title='Spectral Type', loc='right')
 
  
 
@@ -123,7 +169,7 @@ def plot(star, bb, type, star_name, styles):
 
 def plot_combined(divs, styles):    
     fig, ax = plt.subplots()    
-    plt.xlabel("Wavelength (Å)")
+    plt.xlabel("Wavelength [Å]")
     plt.ylabel("Flux ratio") # erg/cm2/s/A?, change compared to: https://brightspace.universiteitleiden.nl/d2l/le/lessons/494809/topics/4063078
     plt.xlim(3000, 9000)
     
@@ -175,7 +221,7 @@ plot_combined(divs, styles)
 #add vertical lines
 vertical_lines = [0.341,0.542,-0.030,0.425,-0.013]
 for vertrical_line in vertical_lines:
-    ax.vlines(vertrical_line,-1.5,3, linestyles='--')
+    ax.vlines(vertrical_line,-1.5,3, colors='blue',linestyles='--', lw=1.0)
 plt.savefig('plots\\colours.png', format='png')
 plt.savefig('plots\\colours.eps', format='eps')   
   
